@@ -2,66 +2,94 @@ import argparse
 import sys
 import subprocess
 from pathlib import Path
+import importlib.metadata
+from typing import Dict, List
 
 REQUIRED_PACKAGES = {
-    'requests': 'requests>=2.31.0',
-    'transformers': 'transformers>=4.30.0',
-    'torch': 'torch>=2.0.0'
+    'requests': '2.31.0',
+    'transformers': '4.30.0',
+    'torch': '2.0.0',
+    'datasets': '2.12.0',
+    'peft': '0.4.0',
+    'accelerate': '0.21.0',
+    'bitsandbytes': '0.40.0',
+    'safetensors': '0.3.1',
+    'rich': '13.0.0',
+    'huggingface-hub': '0.16.0'
 }
 
 def check_dependencies():
+    """Verify and install missing or outdated packages"""
     missing = []
-    for package in REQUIRED_PACKAGES:
-        try:
-            __import__(package)
-        except ImportError:
-            missing.append(REQUIRED_PACKAGES[package])
+    outdated = []
     
-    if missing:
-        print("🚀 Installing missing dependencies...")
-        subprocess.check_call([sys.executable, "-m", "pip", "install"] + missing)
+    for package, min_version in REQUIRED_PACKAGES.items():
+        try:
+            installed_version = importlib.metadata.version(package)
+            if installed_version < min_version:
+                outdated.append(f"{package}>={min_version}")
+        except importlib.metadata.PackageNotFoundError:
+            missing.append(f"{package}>={min_version}")
+    
+    if missing or outdated:
+        print("🔍 Checking dependencies...")
+        packages_to_install = missing + outdated
+        print(f"Installing: {', '.join(packages_to_install)}")
+        subprocess.check_call(
+            [sys.executable, "-m", "pip", "install", "--upgrade"] + packages_to_install,
+            stdout=subprocess.DEVNULL
+        )
 
-def create_parser():
+def create_parser() -> argparse.ArgumentParser:
+    """Create CLI argument parser"""
     parser = argparse.ArgumentParser(
         prog="memora",
         description="🧠 Memora - Easy LLM Fine-Tuning",
-        formatter_class=argparse.ArgumentDefaultsHelpFormatter
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+        epilog="For more details, visit https://github.com/yourusername/memora"
     )
     
     subparsers = parser.add_subparsers(
-        title='commands',
+        title='Available commands',
         dest='command',
-        required=True
+        required=True,
+        metavar="COMMAND"
     )
 
     # Train command
     train_parser = subparsers.add_parser(
         'train',
-        help='Start fine-tuning process'
+        help='Fine-tune a language model'
     )
     train_parser.add_argument(
         '--model',
         required=True,
-        choices=['llama3', 'mistral', 'gemma'],
+        choices=['llama3', 'mistral', 'gemma', 'custom'],
         help='Base model to fine-tune'
     )
     train_parser.add_argument(
         '--dataset',
         required=True,
         type=Path,
-        help='Path to training dataset (JSON format)'
+        help='Path to dataset (JSON/CSV)'
     )
     train_parser.add_argument(
         '--output',
         type=Path,
-        default=Path("./outputs/model"),
+        default=Path("./output"),
         help='Output directory for trained model'
     )
     train_parser.add_argument(
         '--epochs',
         type=int,
         default=3,
-        help='Number of training epochs'
+        help='Training epochs'
+    )
+    train_parser.add_argument(
+        '--quantize',
+        choices=['4bit', '8bit', 'none'],
+        default='4bit',
+        help='Quantization method'
     )
 
     # Docker command
@@ -72,7 +100,7 @@ def create_parser():
     docker_parser.add_argument(
         '--gpu',
         action='store_true',
-        help='Enable GPU support in container'
+        help='Enable GPU support'
     )
     docker_parser.add_argument(
         '--tag',
@@ -83,32 +111,59 @@ def create_parser():
     # List command
     subparsers.add_parser(
         'list',
-        help='List available base models'
+        help='List supported base models'
     )
 
     return parser
 
 def main():
-
-    check_dependencies()
+    # Verify dependencies before proceeding
+    try:
+        check_dependencies()
+    except subprocess.CalledProcessError:
+        print("❌ Failed to install required packages")
+        sys.exit(1)
     
     parser = create_parser()
     args = parser.parse_args()
 
     if args.command == 'train':
         from .tuner import fine_tune
-        fine_tune(
-            model_name=args.model,
-            dataset_path=args.dataset,
-            output_dir=args.output,
-            epochs=args.epochs
-        )
+        try:
+            fine_tune(
+                model_name=args.model,
+                dataset_path=args.dataset,
+                output_dir=args.output,
+                epochs=args.epochs,
+                quantize=args.quantize
+            )
+        except Exception as e:
+            print(f"❌ Training failed: {str(e)}")
+            sys.exit(1)
+            
     elif args.command == 'docker-build':
         from .docker.utils import build_image
         build_image(use_gpu=args.gpu, tag=args.tag)
+        
     elif args.command == 'list':
-        print("Available base models:")
-        print("- llama3\n- mistral\n- gemma")
+        from rich.console import Console
+        from rich.table import Table
+        
+        console = Console()
+        table = Table(title="Supported Models")
+        table.add_column("Name", style="cyan")
+        table.add_column("Recommended VRAM", style="magenta")
+        
+        models = {
+            "llama3": "24GB",
+            "mistral": "16GB", 
+            "gemma": "16GB"
+        }
+        
+        for model, vram in models.items():
+            table.add_row(model, vram)
+            
+        console.print(table)
 
 if __name__ == "__main__":
     main()

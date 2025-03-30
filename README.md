@@ -18,11 +18,12 @@
 
 ---
 
-## 🚀 What's New in v0.1.3
+## 🚀 What's New in v0.1.4
 
 ### Bug Fixes & New Features  
 - Fixed Hugging Face authentication errors  
-- Resolved GPU memory leaks during training  
+- Resolved GPU memory leaks during training
+- Fixed dependencies bugs  
 - Added new commands  
 
 ---
