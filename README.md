@@ -18,7 +18,7 @@
 
 ---
 
-## 🚀 What's New in v0.1.4
+## 🚀 What's New in v0.1.5
 
 ### Bug Fixes & New Features  
 - Fixed Hugging Face authentication errors  

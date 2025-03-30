@@ -1,4 +1,4 @@
-__version__ = "0.1.4"
+__version__ = "0.1.6"
 __package_name__ = "Memora"
 
 import time

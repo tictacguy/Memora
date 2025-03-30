@@ -1,6 +1,6 @@
 [project]
 name = "memora-ai"
-version = "0.1.4"
+version = "0.1.6"
 description = "Train Smarter, Not Harder!"
 readme = "README.md"
 requires-python = ">=3.8"
@@ -8,12 +8,7 @@ dependencies = [
     "requests>=2.31.0",
     "transformers>=4.30.0",
     "torch>=2.0.0",
-    "datasets>=2.12.0",
     "peft>=0.4.0",
-    "accelerate>=0.21.0",
-    "bitsandbytes>=0.40.0",
-    "safetensors>=0.3.1",
-    "rich>=13.0.0",
     "huggingface-hub>=0.16.0"
 ]
 
@@ -29,15 +24,16 @@ exclude = ["tests/*", "data/*", "examples/*"]
 memora = "memora.cli:main"
 
 [project.optional-dependencies]
+full = [
+    "accelerate>=0.21.0",
+    "bitsandbytes>=0.40.0",
+    "datasets>=2.12.0",
+    "rich>=13.0.0",
+    "safetensors>=0.3.1"
+]
 gpu = [
-    "torch>=2.0.0 ; platform_system != 'Windows'",
-    "nvidia-cudnn-cu11>=8.5.0"
+    "torch>=2.0.0",
 ]
 docker = [
     "docker>=6.0.0"
-]
-dev = [
-    "pytest>=7.0.0",
-    "black>=23.0.0",
-    "mypy>=1.0.0"
 ]

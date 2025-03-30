@@ -1,28 +1,24 @@
 Metadata-Version: 2.4
 Name: memora-ai
-Version: 0.1.4
+Version: 0.1.6
 Summary: Train Smarter, Not Harder!
 Requires-Python: >=3.8
 Description-Content-Type: text/markdown
 Requires-Dist: requests>=2.31.0
 Requires-Dist: transformers>=4.30.0
 Requires-Dist: torch>=2.0.0
-Requires-Dist: datasets>=2.12.0
 Requires-Dist: peft>=0.4.0
-Requires-Dist: accelerate>=0.21.0
-Requires-Dist: bitsandbytes>=0.40.0
-Requires-Dist: safetensors>=0.3.1
-Requires-Dist: rich>=13.0.0
 Requires-Dist: huggingface-hub>=0.16.0
+Provides-Extra: full
+Requires-Dist: accelerate>=0.21.0; extra == "full"
+Requires-Dist: bitsandbytes>=0.40.0; extra == "full"
+Requires-Dist: datasets>=2.12.0; extra == "full"
+Requires-Dist: rich>=13.0.0; extra == "full"
+Requires-Dist: safetensors>=0.3.1; extra == "full"
 Provides-Extra: gpu
-Requires-Dist: torch>=2.0.0; platform_system != "Windows" and extra == "gpu"
-Requires-Dist: nvidia-cudnn-cu11>=8.5.0; extra == "gpu"
+Requires-Dist: torch>=2.0.0; extra == "gpu"
 Provides-Extra: docker
 Requires-Dist: docker>=6.0.0; extra == "docker"
-Provides-Extra: dev
-Requires-Dist: pytest>=7.0.0; extra == "dev"
-Requires-Dist: black>=23.0.0; extra == "dev"
-Requires-Dist: mypy>=1.0.0; extra == "dev"
 
 # 🧠 Memora - Train Smarter, Not Harder!
 **The simplest way to fine-tune language models**  
@@ -44,7 +40,7 @@ Requires-Dist: mypy>=1.0.0; extra == "dev"
 
 ---
 
-## 🚀 What's New in v0.1.4
+## 🚀 What's New in v0.1.5
 
 ### Bug Fixes & New Features  
 - Fixed Hugging Face authentication errors  

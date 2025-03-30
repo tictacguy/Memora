@@ -10,6 +10,7 @@ memora_ai.egg-info/top_level.txt
 src/memora/__init__.py
 src/memora/cli.py
 src/memora/main.py
+src/memora/optim.py
 src/memora/setup.py
 src/memora/tuner.py
 src/memora/utils.py

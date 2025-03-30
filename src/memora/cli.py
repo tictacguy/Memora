@@ -19,26 +19,30 @@ REQUIRED_PACKAGES = {
 }
 
 def check_dependencies():
-    """Verify and install missing or outdated packages"""
+    """Verifica le dipendenze core"""
+    core_packages = {
+        'requests': '2.31.0',
+        'transformers': '4.30.0',
+        'torch': '2.0.0',
+        'peft': '0.4.0',
+        'huggingface-hub': '0.16.0'
+    }
+    
     missing = []
-    outdated = []
-    
-    for package, min_version in REQUIRED_PACKAGES.items():
+    for pkg, version in core_packages.items():
         try:
-            installed_version = importlib.metadata.version(package)
-            if installed_version < min_version:
-                outdated.append(f"{package}>={min_version}")
+            installed_version = importlib.metadata.version(pkg)
+            if installed_version < version:
+                missing.append(f"{pkg}>={version} (installed: {installed_version})")
         except importlib.metadata.PackageNotFoundError:
-            missing.append(f"{package}>={min_version}")
+            missing.append(f"{pkg}>={version} (not installed)")
     
-    if missing or outdated:
-        print("🔍 Checking dependencies...")
-        packages_to_install = missing + outdated
-        print(f"Installing: {', '.join(packages_to_install)}")
-        subprocess.check_call(
-            [sys.executable, "-m", "pip", "install", "--upgrade"] + packages_to_install,
-            stdout=subprocess.DEVNULL
-        )
+    if missing:
+        print("❌ Missing or outdated dependencies:")
+        for m in missing:
+            print(f"  - {m}")
+        print("\nInstall with: pip install --upgrade " + " ".join(missing))
+        sys.exit(1)
 
 def create_parser() -> argparse.ArgumentParser:
     """Create CLI argument parser"""
