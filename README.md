@@ -16,8 +16,8 @@ A command-line tool for fine-tuning language models with LoRA, built on Hugging 
 From the source (the `memora-ai` name on PyPI now belongs to a different project):
 
 ```bash
-git clone https://github.com/tictacguy/memora.git
-cd memora
+git clone https://github.com/tictacguy/Memora.git
+cd Memora
 pip install -e ".[full]"
 ```
 
